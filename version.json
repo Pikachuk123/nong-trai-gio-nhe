@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "name": "0.4",
-  "notes": "Sửa lỗi màn hình xanh khi mở app, cập nhật tại chỗ không cần khởi động lại",
+  "version": 5,
+  "name": "0.5",
+  "notes": "Thêm tuỳ chỉnh cỡ giao diện 4 nấc trong Menu, mặc định nhỏ gọn hơn",
   "file": "game.html"
 }

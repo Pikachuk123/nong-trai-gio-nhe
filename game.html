@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-(function(){if(window.__OTA)return;var B=4,h=null,v=0,p=null;
+(function(){if(window.__OTA)return;var B=5,h=null,v=0,p=null;
   function clr(){try{['ntgn-ota-html','ntgn-ota-v','ntgn-boot-pending'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}
   try{h=localStorage.getItem('ntgn-ota-html');v=+localStorage.getItem('ntgn-ota-v')||0;p=localStorage.getItem('ntgn-boot-pending');}catch(e){}
   if(!h)return;if(v<=B||p===String(v)){clr();return;}
@@ -22,7 +22,7 @@
    PICTURE: chính thế giới game, phủ kín màn hình
    COLOUR and TYPE: xanh cỏ non, gỗ ấm, giấy da; VT323
    LAYOUT: game toàn màn, bảng gỗ góc trên, thanh đồ + điều khiển phía dưới */
-:root{color-scheme:light dark;--wd:#4a2c17;--wm:#8b5a32;--wl:#c98d55;--pp:#f7e6bd;--ink:#4a2c17;--s:clamp(34px,calc((100vw - 300px)/8),46px)}
+:root{color-scheme:light dark;--z:.76;--wd:#4a2c17;--wm:#8b5a32;--wl:#c98d55;--pp:#f7e6bd;--ink:#4a2c17;--s:clamp(34px,calc((100vw - 300px)/8),46px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -115,6 +115,10 @@ body.intro #hud *{pointer-events:none!important}
 .tot{display:flex;justify-content:space-between;align-items:center;font-size:26px;margin-bottom:8px}
 .guide{margin:0 0 12px;padding-left:22px;font-size:19px}
 .guide li{margin:2px 0}
+#top,#toast,#bar,#act,.card{zoom:var(--z)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.seg .btn{flex:1 1 0;min-width:70px}
+.seg .btn.on{background:#6aa84f;border-color:#2f5a22;box-shadow:inset 0 -4px 0 #4d8a38,0 3px 0 rgba(30,15,5,.35);text-shadow:0 2px 0 #2f5a22}
 @media (pointer:fine){#joy{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -188,14 +192,16 @@ body.intro #hud *{pointer-events:none!important}
     <li>Bỏ vào thùng gỗ cạnh nhà, sáng mai có tiền</li>
     <li>Mua thêm hạt ở quầy của Mèo Mướp</li>
   </ol>
+  <p class="sub" style="margin-bottom:6px">Cỡ giao diện</p>
+  <div class="seg" id="uiSeg"><button class="btn alt sm" data-ui="0">Nhỏ</button><button class="btn alt sm" data-ui="1">Vừa</button><button class="btn alt sm" data-ui="2">Lớn</button><button class="btn alt sm" data-ui="3">Rất lớn</button></div>
   <p class="sub">Bình tưới hết nước thì ra hồ lấy thêm. Ghế gỗ cạnh hồ giúp hồi chút thể lực. Game tự lưu mỗi sáng và mỗi khi thoát.</p>
-  <div class="row between"><button class="btn alt" id="bSnd">Âm thanh: Bật</button><button class="btn alt" id="bUpd" hidden>Cập nhật<b class="dot" id="uDot" hidden></b></button><button class="btn alt" id="bReset">Chơi lại</button><button class="btn" data-close>Tiếp tục</button></div>
+  <div class="row between nowrap"><button class="btn alt sm" id="bSnd">Âm thanh: Bật</button><button class="btn alt sm" id="bUpd" hidden>Cập nhật<b class="dot" id="uDot" hidden></b></button><button class="btn alt sm" id="bReset">Chơi lại</button><button class="btn sm" data-close>Tiếp tục</button></div>
 </div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD=4,VNAME='0.4',UPD_BASE='https://raw.githubusercontent.com/Pikachuk123/nong-trai-gio-nhe/main/',IN_APP=location.protocol==='file:';
+const BUILD=5,VNAME='0.5',UPD_BASE='https://raw.githubusercontent.com/Pikachuk123/nong-trai-gio-nhe/main/',IN_APP=location.protocol==='file:';
 const cv=$('cv'),ctx=cv.getContext('2d');
 const T=16,MW=32,MH=28,WW=MW*T,WH=MH*T,WMAX=24;
 let sd0=20261201;const R=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
@@ -774,6 +780,11 @@ let resetArm=false;
 $('bReset').addEventListener('click',()=>{if(!resetArm){resetArm=true;$('bReset').textContent='Bấm lần nữa để xoá';return;}S=newGame();save();hudAll();closeM('mMenu');toast('Bắt đầu lại từ ngày 1');});
 const sv=load();let newArm=false;
 if(sv){S=sv;$('bCont').hidden=false;$('bNew').textContent='Chơi mới';$('bNew').classList.add('alt');}
+/* ---------- cỡ giao diện ---------- */
+const UIZ=[.62,.76,.88,1];let uiLv=1;try{const v=localStorage.getItem('ntgn-ui');if(v!==null&&v!=='')uiLv=Math.max(0,Math.min(3,+v||0));}catch(e){}
+function applyUI(){document.documentElement.style.setProperty('--z',UIZ[uiLv]);document.querySelectorAll('#uiSeg [data-ui]').forEach(b=>b.classList.toggle('on',+b.dataset.ui===uiLv));}
+applyUI();
+$('uiSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ui]');if(!b)return;uiLv=+b.dataset.ui;try{localStorage.setItem('ntgn-ui',String(uiLv));}catch(er){}applyUI();sfx('ui');});
 /* ---------- cập nhật qua mạng ---------- */
 let updInfo=null,updBusy=false;
 const OTA=window.__OTA||0,canUpd=IN_APP&&!UPD_BASE.includes('/OWNER/');
