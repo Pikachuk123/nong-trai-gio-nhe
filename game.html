@@ -2,6 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){if(window.__OTA)return;var B=4,h=null,v=0,p=null;
+  function clr(){try{['ntgn-ota-html','ntgn-ota-v','ntgn-boot-pending'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}}
+  try{h=localStorage.getItem('ntgn-ota-html');v=+localStorage.getItem('ntgn-ota-v')||0;p=localStorage.getItem('ntgn-boot-pending');}catch(e){}
+  if(!h)return;if(v<=B||p===String(v)){clr();return;}
+  try{localStorage.setItem('ntgn-boot-pending',String(v));}catch(e){}
+  window.__OTA=v;document.write('<plaintext style="display:none">');
+  addEventListener('load',function(){setTimeout(function(){document.open();document.write(h);document.close();},0);});})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Nông Trại Gió Nhẹ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +195,7 @@ body.intro #hud *{pointer-events:none!important}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD=3,VNAME='0.3',UPD_BASE='https://raw.githubusercontent.com/Pikachuk123/nong-trai-gio-nhe/main/',IN_APP=location.protocol==='file:';
+const BUILD=4,VNAME='0.4',UPD_BASE='https://raw.githubusercontent.com/Pikachuk123/nong-trai-gio-nhe/main/',IN_APP=location.protocol==='file:';
 const cv=$('cv'),ctx=cv.getContext('2d');
 const T=16,MW=32,MH=28,WW=MW*T,WH=MH*T,WMAX=24;
 let sd0=20261201;const R=()=>(sd0=(sd0*16807)%2147483647)/2147483647;
@@ -528,7 +537,7 @@ function newGame(){const farm={};let n=0;while(n<16){const x=12+(rr()*14|0),y=12
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1&&Array.isArray(s.inv))return s;}catch(e){}return null;}
 let S=newGame();
-let started=false,busy=false,anim=0,animId=null,walkT=0,moving=false,binT=0,clockAcc=0,qAcc=0,warned=false,t=0,last=0,camX=0,camY=0,curA=null;
+let dead=false,saveIv=0,started=false,busy=false,anim=0,animId=null,walkT=0,moving=false,binT=0,clockAcc=0,qAcc=0,warned=false,t=0,last=0,camX=0,camY=0,curA=null;
 let smokeT=0,zT=1,petT=0;
 const fly=[],parts=[],bfl=[],ffl=[],drops=[],keys={},joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0};
 const ripe=c=>c.d>=CROPS[c.k].days,stg=c=>ripe(c)?4:Math.min(3,Math.floor(c.d*4/CROPS[c.k].days));
@@ -724,7 +733,7 @@ function draw(){
     ctx.globalCompositeOperation='source-over';}
   if(drops.length){ctx.fillStyle='rgba(214,230,246,.55)';for(const d of drops)ctx.fillRect(d.x|0,d.y|0,1,4);}
 }
-function loop(ts){const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;t+=dt;try{update(dt);camStep(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(loop);}
+function loop(ts){if(dead)return;const dt=Math.min(.05,last?(ts-last)/1000:0);last=ts;t+=dt;try{update(dt);camStep(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(loop);}
 function resize(){const dpr=Math.min(3,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
   SC=Math.max(2,Math.round(Math.min(cv.width,cv.height)/(T*10.5)));VW=cv.width/SC;VH=cv.height/SC;
@@ -750,7 +759,7 @@ addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)save();});
-addEventListener('pagehide',()=>{if(started)save();});setInterval(()=>{if(started&&!busy)save();},8000);
+addEventListener('pagehide',()=>{if(started)save();});saveIv=setInterval(()=>{if(started&&!busy&&!dead)save();},8000);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{closeM(b.closest('.modal').id);sfx('ui');}));
 $('shopList').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy,n=+b.dataset.n,c=CROPS[k],p=c.seed*n,note=$('shopNote');
   if(S.gold<p){note.textContent=`Chưa đủ tiền, cần ${p}g`;note.className='note err';sfx('ui');return;}
@@ -774,11 +783,12 @@ async function checkUpd(silent){if(!canUpd)return null;
   try{const r=await fetch(UPD_BASE+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
     updInfo=(+j.version>BUILD)?j:null;updDots();return updInfo||false;}
   catch(e){if(!silent)updMsg('Không kết nối được máy chủ cập nhật. Kiểm tra mạng rồi thử lại nhé.',1);return null;}}
+function bootInto(h,v){dead=true;clearInterval(saveIv);try{localStorage.setItem('ntgn-boot-pending',String(v));}catch(e){}window.__OTA=v;document.open();document.write(h);document.close();}
 async function applyUpd(){if(updBusy||!updInfo)return;updBusy=true;$('bChk').disabled=true;updMsg('Đang tải bản '+updInfo.name+'...');
   try{const r=await fetch(UPD_BASE+(updInfo.file||'game.html')+'?t='+Date.now(),{cache:'no-store'}),h=await r.text();
     if(!r.ok||h.length<20000||!h.includes('const BUILD='+updInfo.version+','))throw new Error('file');
     save();localStorage.setItem('ntgn-ota-html',h);localStorage.setItem('ntgn-ota-v',String(updInfo.version));
-    updMsg('Xong! Đang mở bản '+updInfo.name+'...');setTimeout(()=>location.replace('index.html'),600);}
+    updMsg('Xong! Đang mở bản '+updInfo.name+'...');const v=updInfo.version;setTimeout(()=>bootInto(h,v),600);}
   catch(e){updMsg('Tải chưa được, thử lại sau nhé.',1);$('bChk').disabled=false;updBusy=false;}}
 function openUpd(){$('updCur').textContent='Bản đang chơi: '+VNAME+(OTA?' (đã cập nhật qua mạng)':'');$('bRoll').hidden=!OTA;
   if(updInfo){updMsg('Có bản mới '+updInfo.name+(updInfo.notes?': '+updInfo.notes:''));$('bChk').textContent='Tải và cài';}
@@ -790,7 +800,7 @@ $('bChk').addEventListener('click',async()=>{if(updInfo){applyUpd();return;}updM
   const u=await checkUpd(false);$('bChk').disabled=false;
   if(u){updMsg('Có bản mới '+u.name+(u.notes?': '+u.notes:''));$('bChk').textContent='Tải và cài';sfx('coin');}
   else if(u===false)updMsg('Bạn đang chơi bản mới nhất rồi.');});
-$('bRoll').addEventListener('click',()=>{try{['ntgn-ota-html','ntgn-ota-v','ntgn-boot-pending'].forEach(k=>localStorage.removeItem(k));}catch(e){}save();updMsg('Đang quay về bản gốc...');setTimeout(()=>location.replace('index.html'),500);});
+$('bRoll').addEventListener('click',()=>{try{['ntgn-ota-html','ntgn-ota-v','ntgn-boot-pending'].forEach(k=>localStorage.removeItem(k));}catch(e){}save();updMsg('Đang quay về bản gốc...');dead=true;clearInterval(saveIv);setTimeout(()=>location.reload(),500);});
 try{localStorage.removeItem('ntgn-boot-pending');}catch(e){}
 function begin(fresh){closeM('mTitle');document.body.classList.remove('intro');started=true;hudAll();if(fresh)setTimeout(()=>toast('Chào mừng về nông trại! Ruộng ở ngay phía dưới.'),500);
   if(canUpd)setTimeout(()=>checkUpd(true).then(u=>{if(u)toast('Có bản cập nhật '+u.name+'! Vào Menu, bấm Cập nhật nhé');}),fresh?4000:2500);}

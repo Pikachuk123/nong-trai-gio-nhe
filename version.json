@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "name": "0.3",
-  "notes": "Nút Cập nhật trong game, đồ hoạ chi tiết hơn, di chuyển mượt hơn",
+  "version": 4,
+  "name": "0.4",
+  "notes": "Sửa lỗi màn hình xanh khi mở app, cập nhật tại chỗ không cần khởi động lại",
   "file": "game.html"
 }
