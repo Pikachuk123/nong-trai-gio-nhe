@@ -1,6 +1,6 @@
 {
-  "name": "Nông Trại Gió Nhẹ",
-  "short_name": "Nông Trại",
+  "name": "Breezy Acres",
+  "short_name": "Breezy Acres",
   "start_url": "./game.html",
   "scope": "./",
   "display": "fullscreen",
@@ -8,7 +8,15 @@
   "background_color": "#2e5a2c",
   "theme_color": "#2e5a2c",
   "icons": [
-    { "src": "apple-touch-icon.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
